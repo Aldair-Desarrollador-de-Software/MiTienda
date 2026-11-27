@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MiTienda - Tienda virtual</title>
+<style>
+/* Subconjunto compatible con clases de Bootstrap 5 (el entorno no permite cargar el CSS por CDN) */
+:root{--bg:#eaeded;--card:#fff;--text:#0f1111;--muted:#565959;--nav:#131921;--nav2:#232f3e;--accent:#febd69;--btn:#ffd814;--btn2:#fa8900;--border:#d5d9d9;--link:#007185;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1111;--card:#1b2026;--text:#e8eaea;--muted:#a8b0b0;--nav:#0a0e12;--nav2:#161d25;--border:#333b44;--link:#4cc3d9}}
+:root[data-theme="dark"]{--bg:#0f1111;--card:#1b2026;--text:#e8eaea;--muted:#a8b0b0;--nav:#0a0e12;--nav2:#161d25;--border:#333b44;--link:#4cc3d9}
+*,*::before,*::after{box-sizing:border-box}
+html{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.container{width:100%;max-width:1320px;margin:0 auto;padding:0 12px}
+.row{display:flex;flex-wrap:wrap;margin:0 -8px}.row>*{padding:0 8px;margin-bottom:16px;width:100%}
+@media(min-width:576px){.col-sm-6{width:50%}}
+@media(min-width:992px){.col-lg-3{width:25%}}
+.navbar{background:var(--nav);color:#fff;padding:10px 0}
+.navbar .container{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:1.5rem;font-weight:700;color:#fff;text-decoration:none}.brand span{color:var(--accent)}
+.search{flex:1;display:flex;min-width:200px}
+.form-control{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text);font-size:1rem}
+.search .form-control{border-radius:6px 0 0 6px;border:0}
+.search .btn{border-radius:0 6px 6px 0}
+.btn{display:inline-block;padding:8px 14px;border:1px solid transparent;border-radius:20px;font-size:.9rem;cursor:pointer;font-weight:500;text-align:center}
+.btn-warning{background:var(--btn);color:#0f1111}.btn-warning:hover{background:#f7ca00}
+.btn-orange{background:var(--btn2);color:#fff;border-radius:20px}.btn-orange:hover{background:#e47911}
+.btn-outline{background:transparent;color:#fff;border-color:#8a9199}
+.btn-sm{padding:5px 10px;font-size:.8rem}.w-100{width:100%}
+.nav-text{color:#fff;font-size:.85rem;line-height:1.2}
+.badge{background:var(--btn2);color:#fff;border-radius:10px;padding:1px 7px;font-size:.75rem;margin-left:4px}
+.subnav{background:var(--nav2);color:#fff;padding:7px 0;font-size:.85rem}.subnav span{margin-right:18px;cursor:pointer}
+.hero{background:linear-gradient(135deg,#232f3e,#37475a 50%,#febd69);color:#fff;border-radius:8px;padding:34px 24px;margin:16px 0}
+.hero h1{margin:0 0 6px;font-size:2rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:8px;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.card-img{height:150px;display:flex;align-items:center;justify-content:center;font-size:4.5rem}
+.card-body{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card-title{font-size:.95rem;margin:0}.stars{color:#ffa41c;font-size:.85rem}.muted{color:var(--muted);font-size:.8rem}
+.price{font-size:1.4rem;font-weight:600}.prime{color:var(--link);font-weight:700;font-size:.8rem}
+.actions{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;flex-direction:column;gap:16px}
+.login-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:24px;width:100%;max-width:380px}
+.login-card h2{margin:0 0 14px;font-weight:500}.login-card label{display:block;font-weight:600;font-size:.85rem;margin:10px 0 4px}
+.hint{background:rgba(254,189,105,.25);border:1px dashed var(--accent);border-radius:6px;padding:8px;font-size:.8rem;margin-top:14px}
+.err{color:#c40000;font-size:.85rem;margin-top:8px;min-height:1.2em}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;justify-content:flex-end;z-index:50}
+.overlay.show{display:flex}
+.drawer{background:var(--card);width:100%;max-width:400px;height:100%;padding:16px;overflow:auto}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.item .e{font-size:2rem}.item .i{flex:1;font-size:.85rem}
+.qty button{width:24px;height:24px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#0f1111;color:#fff;padding:10px 18px;border-radius:8px;display:none;z-index:60}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="login-wrap">
+  <div class="brand" style="color:var(--text);font-size:2rem">Mi<span style="color:var(--btn2)">Tienda</span></div>
+  <div class="login-card">
+    <h2>Iniciar sesión</h2>
+    <label for="u">Correo electrónico</label>
+    <input id="u" class="form-control" type="email" autocomplete="username">
+    <label for="p">Contraseña</label>
+    <input id="p" class="form-control" type="password" autocomplete="current-password">
+    <div id="err" class="err"></div>
+    <button class="btn btn-warning w-100" id="go">Continuar</button>
+    <div class="hint"><b>Usuario de prueba</b><br>Correo: <code>cliente@mitienda.com</code><br>Contraseña: <code>Tienda2026</code>
+      <br><button class="btn btn-sm btn-outline" style="color:var(--text);border-color:var(--border);margin-top:6px" id="fill">Autocompletar</button></div>
+    <button class="btn btn-sm btn-outline" style="color:var(--text);border-color:var(--border);margin-top:12px" onclick="toggleTheme()">🌓 Modo oscuro / claro</button>
+  </div>
+</div>
+
+<!-- TIENDA -->
+<div id="shop" class="hidden">
+  <nav class="navbar"><div class="container">
+    <a class="brand" href="#">Mi<span>Tienda</span></a>
+    <div class="search"><input id="q" class="form-control" placeholder="Buscar productos..."><button class="btn btn-warning" id="sb">🔍</button></div>
+    <div class="nav-text">Hola, <b id="who"></b><br><a href="#" id="out" style="color:var(--accent)">Cerrar sesión</a></div>
+    <button class="btn btn-outline btn-sm" onclick="toggleTheme()">🌓</button>
+    <button class="btn btn-warning" id="cartBtn">🛒 Carrito<span class="badge" id="cnt">0</span></button>
+  </div></nav>
+  <div class="subnav"><div class="container" id="cats"></div></div>
+  <div class="container">
+    <div class="hero"><h1>Ofertas del Viernes Negro</h1><div>Envío gratis en miles de productos · Hasta 40% de descuento</div></div>
+    <div class="row" id="grid"></div>
+  </div>
+</div>
+
+<!-- CARRITO -->
+<div class="overlay" id="ov"><div class="drawer">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Tu carrito</h3><button class="btn btn-sm btn-outline" style="color:var(--text);border-color:var(--border)" id="close">✕</button></div>
+  <div id="items"></div>
+  <div style="margin:14px 0;font-size:1.1rem">Total: <b id="total">$0</b></div>
+  <button class="btn btn-orange w-100" id="pay">Proceder al pago</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const USER={email:"cliente@mitienda.com",pass:"Tienda2026",name:"Cliente"};
+const P=[
+{id:1,n:"Audífonos inalámbricos con cancelación de ruido",e:"🎧",c:"Electrónica",p:1299,s:4.5,r:2310,bg:"#dbeafe"},
+{id:2,n:"Smartwatch deportivo resistente al agua",e:"⌚",c:"Electrónica",p:1899,s:4.3,r:980,bg:"#e0e7ff"},
+{id:3,n:"Laptop 15.6 pulgadas 16GB RAM 512GB SSD",e:"💻",c:"Computación",p:12499,s:4.7,r:540,bg:"#dcfce7"},
+{id:4,n:"Cámara digital 4K con trípode",e:"📷",c:"Electrónica",p:5990,s:4.4,r:312,bg:"#fef3c7"},
+{id:5,n:"Tenis deportivos ligeros para correr",e:"👟",c:"Moda",p:899,s:4.2,r:4120,bg:"#fee2e2"},
+{id:6,n:"Mochila antirrobo con puerto USB",e:"🎒",c:"Moda",p:459,s:4.6,r:7800,bg:"#fce7f3"},
+{id:7,n:"Cafetera automática 12 tazas",e:"☕",c:"Hogar",p:749,s:4.1,r:1500,bg:"#ffedd5"},
+{id:8,n:"Libro best seller: hábitos atómicos",e:"📚",c:"Libros",p:299,s:4.8,r:25400,bg:"#ede9fe"},
+{id:9,n:"Consola de videojuegos con 2 controles",e:"🎮",c:"Videojuegos",p:8999,s:4.6,r:3900,bg:"#cffafe"},
+{id:10,n:"Bocina Bluetooth portátil",e:"🔊",c:"Electrónica",p:649,s:4.4,r:6200,bg:"#d1fae5"},
+{id:11,n:"Lámpara LED de escritorio regulable",e:"💡",c:"Hogar",p:329,s:4.3,r:870,bg:"#fef9c3"},
+{id:12,n:"Teléfono inteligente 128GB",e:"📱",c:"Electrónica",p:6499,s:4.5,r:2100,bg:"#e2e8f0"}];
+let cart={},cat="Todos",term="";
+const $=id=>document.getElementById(id);
+const fmt=n=>"$"+n.toLocaleString("es-MX");
+function toggleTheme(){const r=document.documentElement;const d=r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark";try{localStorage.setItem("theme",r.dataset.theme)}catch(e){}}
+try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",1800)}
+function login(){
+  if($("u").value.trim().toLowerCase()===USER.email&&$("p").value===USER.pass){
+    $("login").classList.add("hidden");$("shop").classList.remove("hidden");$("who").textContent=USER.name;
+    try{sessionStorage.setItem("ok","1")}catch(e){}
+  }else $("err").textContent="Correo o contraseña incorrectos.";
+}
+$("go").onclick=login;$("p").onkeydown=e=>{if(e.key==="Enter")login()};
+$("fill").onclick=()=>{$("u").value=USER.email;$("p").value=USER.pass};
+$("out").onclick=e=>{e.preventDefault();cart={};render();upd();$("shop").classList.add("hidden");$("login").classList.remove("hidden");$("p").value="";try{sessionStorage.removeItem("ok")}catch(x){}};
+try{if(sessionStorage.getItem("ok")){$("login").classList.add("hidden");$("shop").classList.remove("hidden");$("who").textContent=USER.name}}catch(e){}
+function cats(){const cs=["Todos",...new Set(P.map(p=>p.c))];$("cats").innerHTML=cs.map(c=>`<span data-c="${c}" style="${c===cat?"color:var(--accent);font-weight:700":""}">${c}</span>`).join("");
+  $("cats").querySelectorAll("span").forEach(s=>s.onclick=()=>{cat=s.dataset.c;cats();render()})}
+function render(){
+  const l=P.filter(p=>(cat==="Todos"||p.c===cat)&&p.n.toLowerCase().includes(term));
+  $("grid").innerHTML=l.length?l.map(p=>`<div class="col-sm-6 col-lg-3"><div class="card"><div class="card-img" style="background:${p.bg}">${p.e}</div><div class="card-body">
+  <h5 class="card-title">${p.n}</h5><div class="stars">${"★".repeat(Math.round(p.s))}${"☆".repeat(5-Math.round(p.s))} <span class="muted">${p.s} (${p.r.toLocaleString("es-MX")})</span></div>
+  <div class="price">${fmt(p.p)}</div><div class="prime">✓ Envío gratis</div>
+  <div class="actions"><button class="btn btn-warning" data-add="${p.id}">Agregar al carrito</button><button class="btn btn-orange" data-buy="${p.id}">Comprar ahora</button></div></div></div></div>`).join(""):'<p style="padding:16px">Sin resultados.</p>';
+  document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>add(+b.dataset.add));
+  document.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{add(+b.dataset.buy,true);openCart()});
+}
+function add(id,q){cart[id]=(cart[id]||0)+1;upd();if(!q)toast("Agregado al carrito ✓")}
+function upd(){$("cnt").textContent=Object.values(cart).reduce((a,b)=>a+b,0);
+  const ids=Object.keys(cart);let t=0;
+  $("items").innerHTML=ids.length?ids.map(i=>{const p=P.find(x=>x.id==i),q=cart[i];t+=p.p*q;return `<div class="item"><div class="e">${p.e}</div><div class="i">${p.n}<br><b>${fmt(p.p)}</b></div><div class="qty"><button data-m="${i}">−</button> ${q} <button data-p="${i}">+</button></div></div>`}).join(""):'<p class="muted">Tu carrito está vacío.</p>';
+  $("total").textContent=fmt(t);
+  $("items").querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const i=b.dataset.m;if(--cart[i]<=0)delete cart[i];upd()});
+  $("items").querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{cart[b.dataset.p]++;upd()});}
+function openCart(){$("ov").classList.add("show")}
+$("cartBtn").onclick=openCart;$("close").onclick=()=>$("ov").classList.remove("show");
+$("ov").onclick=e=>{if(e.target===$("ov"))$("ov").classList.remove("show")};
+$("pay").onclick=()=>{if(!Object.keys(cart).length)return toast("El carrito está vacío");cart={};upd();$("ov").classList.remove("show");toast("¡Compra realizada con éxito! 🎉")};
+$("q").oninput=e=>{term=e.target.value.toLowerCase();render()};$("sb").onclick=()=>{term=$("q").value.toLowerCase();render()};
+cats();render();upd();
+</script>
+</body>
+</html>
